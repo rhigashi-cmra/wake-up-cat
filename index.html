@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wake Up, Cat</title>
+<meta name="description" content="Wake Up, Cat is a cartoon rhythm game for one or two players. You throw fruit at a sleeping cat on the second beat, watch for the Zzz, then beat a giant boss cat that throws fruit back. Works with a keyboard or a split touchscreen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@800&display=swap">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<main id="stage" data-screen="menu" data-phase="sleep" data-players="1" data-asleep="true">
+<img id="room" alt=""><div id="red"></div>
+<div id="cat"><img id="catImg" alt="The cat"><img id="zzz" data-art="cat.zzz" alt=""></div>
+<div id="splats"></div>
+<div id="menu"><div><h1>Wake Up, Cat</h1><p>meowycat376's Rhythm Game</p></div>
+<div><p id="oops" hidden>This browser would not start the sound.</p><div class="row"><button id="one">1 player</button><button id="two">2 players</button></div><p style="margin-top:10px">See Zzz? Throw fruit on beat 2. No Zzz? Wait!</p></div></div>
+<div id="hud" class="play"><div id="lights" aria-hidden="true"><b>1</b><b>2</b><b>3</b><b>4</b></div><div id="pips" role="img"></div><p id="say" aria-live="polite"></p><button id="pauseBtn" class="dark">Pause</button></div>
+<div id="split" class="play"></div>
+<div id="hand0" class="hand play"><img data-art="scene.hand" alt=""><img id="held0" class="held" alt=""><span class="key" id="key0"></span><span class="tap">Tap</span></div>
+<div id="hand1" class="hand play"><img data-art="scene.hand" alt=""><img id="held1" class="held" alt=""><span class="key">L</span><span class="tap">Tap</span></div>
+<div id="fly"></div>
+<div id="end"><h1>The cat is awake!</h1><p id="count"></p><div class="row"><button id="again">Play again</button><button id="toMenu" class="dark">Menu</button></div>
+<div id="chase"><img class="run" data-art="cat.run" alt="The cat chases a butterfly"><img class="fly" data-art="scene.butterfly" alt=""></div></div>
+<div id="pause" hidden><h1>Paused</h1><div class="row"><button id="resume">Keep playing</button><button id="mute" class="dark">Sound off</button><button id="quit" class="dark">Menu</button></div></div>
+</main>
+<script src="assets/manifest.js"></script><script src="js/rules.js"></script><script src="js/audio.js"></script><script src="js/game.js"></script>
+</body></html>
