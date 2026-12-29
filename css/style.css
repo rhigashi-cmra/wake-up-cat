@@ -24,8 +24,8 @@ button:hover{background:#a50f30}button:focus-visible{outline:4px solid #fff;outl
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:4cqh 16px 3cqh}
 #menu h1{color:#fff;text-shadow:0 4px 0 var(--ink)}#menu p{margin:2px 0;color:#fff;text-shadow:0 2px 0 var(--ink)}
 #hud{position:absolute;inset:0 0 auto;padding:12px;display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:3}
-#hud button{position:absolute;top:12px;right:12px;min-height:44px;padding:4px 14px;font-size:16px;pointer-events:auto}
-#lights{display:flex;gap:10px;align-items:center;height:60px;margin-right:auto;margin-left:4px}
+#hud button{position:absolute;z-index:2;top:12px;right:12px;min-height:44px;padding:4px 14px;font-size:16px;pointer-events:auto}
+#lights{position:relative;z-index:1;display:flex;gap:10px;align-items:center;height:60px;margin-right:auto;margin-left:4px}
 #lights b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--ink);font:400 26px/1 "Caveat Brush",cursive}
 #lights b:nth-child(2){width:58px;height:58px;border:6px solid var(--red);font-size:36px}
 #lights .on{background:var(--yellow);transform:scale(1.12)}#lights b:nth-child(2).on{background:#ff9db0}
@@ -40,10 +40,10 @@ button:hover{background:#a50f30}button:focus-visible{outline:4px solid #fff;outl
 .hand span{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 10px;font-size:16px;white-space:nowrap}
 @media(hover:none) and (pointer:coarse){.key{display:none}}@media(hover:hover),(pointer:fine){.tap{display:none}}
 #split{position:absolute;left:50%;bottom:0;height:24cqh;border-left:5px dashed #fff;opacity:.7}
-#fly{position:absolute;inset:0;pointer-events:none;z-index:4}#fly img{position:absolute;left:0;top:0;width:15cqmin}
-#splats{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-#splats img{position:absolute;translate:-50% -43%;scale:1.75 1.1;transform-origin:50% 43%;animation:slide 2.5s ease-in forwards}
-@keyframes slide{0%{transform:scale(.4)}5%,60%{transform:none;opacity:1}100%{transform:translateY(60cqh);opacity:.6}}
+#fly{position:absolute;inset:0;pointer-events:none;z-index:4}#fly img{position:absolute;left:0;top:0;width:15cqmin;height:15cqmin;object-fit:contain}
+/* A splat's size is fixed, not taken from its picture, so it lands on the numbers even before the picture loads. */
+#lights .splat{position:absolute;left:0;top:-68px;width:100%;height:228px;max-width:none;transform-origin:50% 98px;transform:scale(1.75,1.1);animation:slide 2.5s ease-in forwards}
+@keyframes slide{0%{transform:scale(.7,.44)}5%,60%{transform:scale(1.75,1.1);opacity:1}100%{transform:translateY(60vh) scale(1.75,1.1);opacity:.6}}
 #pause{position:absolute;inset:0;display:grid;place-content:center;gap:18px;text-align:center;background:#1d1b2ed9;color:#fff;z-index:6;padding:16px}
 #end{position:absolute;inset:0;text-align:center;padding:5cqh 16px;overflow:hidden}
 #end .row{margin-top:14px;position:relative;z-index:2}#end p{margin:8px 0}

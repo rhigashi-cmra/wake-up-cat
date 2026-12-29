@@ -6,6 +6,7 @@ const pick = list => list[Math.floor(Math.random() * list.length)];
 const nextFruit = () => Math.random() < RULES.chickenChance ? ASSETS.chickenBanana : pick(ASSETS.fruits);
 const stage = $('stage'), lights = [...$('lights').children];
 
+const loaded = {};  // pictures kept ready to use, by file name
 let g = null;       // the game being played, or null on the menu
 let lastPlayers = 1, paused = false, starting = false;
 
@@ -18,7 +19,7 @@ function say(text) { $('say').textContent = text; }
 async function start(players) {
   if (starting) return;
   starting = true; lastPlayers = players;
-  try { await Sound.unlock(); } catch { $('oops').hidden = false; starting = false; return; }
+  try { await Promise.all([Sound.unlock(), picturesReady]); } catch { $('oops').hidden = false; starting = false; return; }
   starting = false;
   clear();
   g = {
@@ -35,7 +36,7 @@ async function start(players) {
 function clear() {
   if (g) clearInterval(g.timer);
   g = null; paused = false; $('pause').hidden = true;
-  Sound.stopAll(); $('fly').replaceChildren(); $('splats').replaceChildren();
+  Sound.stopAll(); $('fly').replaceChildren(); document.querySelectorAll('.splat').forEach(s => s.remove());
   lights.forEach(l => l.classList.remove('on'));
 }
 function menu() { clear(); show('menu'); }
@@ -124,12 +125,12 @@ function bossThrow() {
   Sound.play(fruit.sound);
   fly(fruit.img, center($('cat')), center($('lights')), 0.5, 2, 480, () => {
     if (g !== game || g.phase !== 'boss') return;
-    const target = center($('lights')), s = new Image();
-    s.src = fruit.splat; s.alt = '';
-    s.style.left = target.x + 'px'; s.style.top = target.y + 'px'; s.style.width = target.w + 'px';
+    const s = picture(fruit.splat);
+    s.className = 'splat';
     s.style.animationDuration = RULES.splatSeconds + 's';
     s.onanimationend = () => s.remove();
-    $('splats').append(s); Sound.play('splat');
+    $('lights').append(s); // inside the lights, so it always covers them
+    Sound.play('splat');
   });
 }
 function win() {
@@ -140,6 +141,12 @@ function win() {
 }
 
 // ---- drawing ----
+// Holding on to every loaded picture stops Safari from dropping it and loading it again mid-game.
+function picture(src) {
+  if (loaded[src]) return loaded[src].cloneNode();
+  const i = new Image(); i.src = src; i.alt = '';
+  return i;
+}
 function drawCat() {
   const pose = Math.min(ASSETS.cat.sleepPoses.length - 1, Math.floor(g.hits / g.players));
   $('catImg').src = g.phase === 'boss' ? ASSETS.cat.boss : g.phase === 'intro' ? ASSETS.cat.mad : ASSETS.cat.sleepPoses[pose];
@@ -166,7 +173,7 @@ function flyFruit(fruit, p, hit, done) {
   fly(fruit.img, from, to, 1.3, hit ? 0.7 : 0.4, 200, done);
 }
 function fly(src, from, to, s0, s1, ms, done) {
-  const i = new Image(); i.src = src; i.alt = ''; $('fly').append(i);
+  const i = picture(src); $('fly').append(i);
   const at = (q, s, r) => `translate(${q.x}px,${q.y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
   const a = i.animate([{ transform: at(from, s0, 0) }, { transform: at(to, s1, calm ? 0 : 300) }], { duration: ms, fill: 'forwards' });
   a.onfinish = () => { i.remove(); done(); };
@@ -205,7 +212,12 @@ document.querySelectorAll('[data-art]').forEach(el => {
 });
 $('catImg').src = ASSETS.cat.sleepPoses[0];
 [...ASSETS.cat.sleepPoses, ASSETS.cat.mad, ASSETS.cat.boss, ASSETS.cat.run, ASSETS.scene.outside,
-  ...[...ASSETS.fruits, ASSETS.chickenBanana].flatMap(f => [f.img, f.splat])].forEach(src => { new Image().src = src; });
+  ...[...ASSETS.fruits, ASSETS.chickenBanana].flatMap(f => [f.img, f.splat])].forEach(src => { loaded[src] = picture(src); });
+// The game waits for its pictures, but not forever if one is missing or slow.
+const picturesReady = Promise.race([
+  Promise.all(Object.values(loaded).map(i => i.decode().catch(() => {}))),
+  new Promise(done => setTimeout(done, 5000)),
+]);
 Sound.preload();
 show('menu');
 }
